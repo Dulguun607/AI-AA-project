@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Палитр: хар хөх (navy) + маргад ногоон + шохойн ногоон (лайм) + цайвар хөхөвтөр дэвсгэр */
+  /* RGB сувгууд — Tailwind-ийн тунгалаг өнгөнд (bg-brand/10 гэх мэт) */
+  --bg-rgb: 243 246 251;
+  --surface-rgb: 255 255 255;
+  --border-rgb: 220 227 240;
+  --text-rgb: 12 27 77;
+  --text-2-rgb: 90 100 130;
+  --brand-rgb: 0 135 90;
+  --navy-rgb: 11 31 94;
+  --navy-2-rgb: 27 46 122;
+  --lime-rgb: 142 224 79;
+  --risk-red-rgb: 214 69 69;
+  --risk-red-bg-rgb: 253 242 242;
+  --risk-yellow-rgb: 176 122 16;
+  --risk-yellow-bg-rgb: 253 248 236;
+  --risk-none-rgb: 154 161 180;
+  --good-rgb: 0 135 90;
+
+  --bg: #F3F6FB;
+  --surface: #FFFFFF;
+  --border: #DCE3F0;
+  --text: #0C1B4D;
+  --text-2: #5A6482;
+  --brand: #00875A;
+  --navy: #0B1F5E;
+  --lime: #8EE04F;
+  --risk-red: #D64545;
+  --risk-red-bg: #FDF2F2;
+  --risk-yellow: #B07A10;
+  --risk-yellow-bg: #FDF8EC;
+  --risk-none: #9AA1B4;
+  --good: #00875A;
+}
+
+html { background: var(--bg); color: var(--text); }
+body { font-family: Inter, -apple-system, "Segoe UI", sans-serif; font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased; }
+
+/* Бүх тоон дүн tabular (§0.2) */
+.num, table, [data-num] { font-variant-numeric: tabular-nums; }
+
+@keyframes ulmur-spin { to { transform: rotate(360deg); } }
+.spin { animation: ulmur-spin 0.9s linear infinite; }
+
+@keyframes ulmur-pulse { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+.skeleton { animation: ulmur-pulse 1.4s ease-in-out infinite; background: #E6ECF6; border-radius: 8px; }
+
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* §10 — A4 хэвлэх харагдац (TC-40: nav, товч харагдахгүй) */
+@page { size: A4; margin: 14mm; }
+@media print {
+  html, body { background: #fff !important; }
+  nav, header button, button { display: none !important; }
+  tr { break-inside: avoid; }
+}
