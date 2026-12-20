@@ -78,7 +78,7 @@ function Landing() {
 
         <section className="border-t border-border py-12">
           <Eyebrow>Үйлчилгээний давуу талууд</Eyebrow>
-          <h2 className="mt-2 text-[28px] font-bold tracking-tight text-navy">Бүх subscription-ээ нэг дороос харах боломж/h2>
+          <h2 className="mt-2 text-[28px] font-bold tracking-tight text-navy">Бүх subscription-ээ нэг дороос харах боломж</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((f, i) => (
               <Card key={f.title} className="p-5">
