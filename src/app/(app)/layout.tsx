@@ -12,6 +12,7 @@ const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/timeline", label: "Намтар", icon: "timeline" },
   { href: "/money", label: "Мөнгө", icon: "money" },
   { href: "/footprint", label: "Ул мөр", icon: "shield" },
+  { href: "/security", label: "Аюулгүй байдал", icon: "lock" },
   { href: "/legacy", label: "Өв", icon: "legacy" },
   { href: "/family", label: "Гэр бүл", icon: "users" },
 ];
