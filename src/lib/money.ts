@@ -19,6 +19,8 @@ export function toItem(s: Subscription): SubscriptionItem {
     isTrial: s.isTrial,
     source: s.source,
     cancelUrl: def?.cancelUrl ?? null,
+    startedAt: s.startedAt,
+    category: def?.category ?? null,
   };
 }
 

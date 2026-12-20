@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Badge, Button, Card, EmptyState, LinkButton, PageHeader, ServiceAvatar, Skeleton, StatTile } from "@/components/ui";
+import { Badge, Card, EmptyState, LinkButton, PageHeader, ServiceAvatar, Skeleton, StatTile } from "@/components/ui";
 import { Icon } from "@/components/icons";
+import { AccountExplorer, AccountYears } from "@/components/AccountExplorer";
 import { fmtMnt, fmtUsd, fmtYearMonth, monthsSince } from "@/lib/format";
 import type { FootprintResponse, RiskItem } from "@/lib/types";
 
@@ -9,7 +10,8 @@ import type { FootprintResponse, RiskItem } from "@/lib/types";
 export default function FootprintPage() {
   const [data, setData] = useState<FootprintResponse | null>(null);
   const [error, setError] = useState(false);
-  const [showWhite, setShowWhite] = useState(false);
+  const [showAllRisks, setShowAllRisks] = useState(false);
+  const [showAllForgotten, setShowAllForgotten] = useState(false);
 
   const load = useCallback(async () => {
     setError(false);
@@ -29,18 +31,17 @@ export default function FootprintPage() {
   if (!data) return <FootprintSkeleton />;
 
   if (data.total === 0) {
-    return <><PageHeader eyebrow="Эрсдэлийн хяналт" title="Ул мөр" /><EmptyState icon={<Icon name="shield" className="h-6 w-6" />} title="Бүртгэл олдсонгүй" description="Таны шуудангаас бүртгэлийн баталгаажуулалтын имэйл олдсонгүй. Дахин скан хийж болно."
+    return <><PageHeader eyebrow="Эрсдэлийн хяналт" title="Сошиал бүртгэл" /><EmptyState icon={<Icon name="shield" className="h-6 w-6" />} title="Бүртгэл олдсонгүй" description="Таны шуудангаас бүртгэлийн баталгаажуулалтын имэйл олдсонгүй. Дахин скан хийж болно."
       action={<LinkButton href="/scan">Дахин скан хийх</LinkButton>} /></>;
   }
 
   const red = data.risks.filter((r) => r.riskLevel === "red");
   const yellow = data.risks.filter((r) => r.riskLevel === "yellow");
-  const white = data.risks.filter((r) => r.riskLevel === "white");
   const flagged = [...red, ...yellow];
 
   return (
     <div>
-      <PageHeader eyebrow="Эрсдэлийн хяналт" title="Ул мөр" description="Таны имэйлээр бүртгүүлсэн сайтууд, тэдгээрийн алдагдлын эрсдэл."
+      <PageHeader eyebrow="Эрсдэлийн хяналт" title="Сошиал бүртгэл" description="Таны имэйлээр бүртгүүлсэн сайтууд, тэдгээрийн алдагдлын эрсдэл."
         actions={<LinkButton href="/scan" variant="secondary">Дахин скан хийх</LinkButton>} />
       <div className="grid gap-3 sm:grid-cols-4 sm:gap-4">
         <StatTile icon="users" value={data.total} label="Нийт бүртгэл" sub="илэрсэн сайт" />
@@ -48,6 +49,8 @@ export default function FootprintPage() {
         <StatTile icon="timeline" value={data.inactive} label="Идэвхгүй" sub="12+ сар" />
         <StatTile dark icon="shield" value={data.breachCatalog === "ok" ? red.length : "—"} label="Яаралтай" sub={data.breachCatalog === "ok" ? `${yellow.length} анхаарах` : "Мэдээлэл алга"} />
       </div>
+
+      <AccountYears data={data} />
 
       <div className="mt-10 flex items-baseline justify-between">
         <h2 className="text-[20px] font-bold text-navy">Эрсдэл</h2>
@@ -66,52 +69,43 @@ export default function FootprintPage() {
         </Card>
       ) : (
         <div className="mt-3 space-y-2">
-          {flagged.map((r) => <RiskRow key={r.id} r={r} />)}
-        </div>
-      )}
-
-      {/* FR-21 — цагаан мөр анхдагчаар нуугдана */}
-      {white.length > 0 && data.breachCatalog === "ok" && (
-        <div className="mt-3">
-          <div className="text-center">
-            <Button variant="ghost" onClick={() => setShowWhite((v) => !v)}>
-              <span className="num text-text-2">{white.length} хамааралгүй мөр {showWhite ? "харагдаж байна" : "нуугдсан"} ·</span> {showWhite ? "Нуух" : "Харах"}
-            </Button>
-          </div>
-          {showWhite && (
-            <Card className="mt-2 divide-y divide-border">
-              {white.map((r) => (
-                <div key={r.id} className="flex items-center gap-3 px-5 py-3">
-                  <span className="h-2 w-2 rounded-full bg-risk-none" aria-hidden />
-                  <span className="flex-1">{r.serviceName} <span className="text-small text-text-2">· {r.domain}</span></span>
-                  <span className="num text-small text-text-2">сүүлд {fmtYearMonth(r.lastEmailAt)}</span>
-                  {r.actionUrl && <a href={r.actionUrl} target="_blank" rel="noopener noreferrer" className="text-small text-brand">Нээх</a>}
-                </div>
-              ))}
-            </Card>
+          {(showAllRisks ? flagged : flagged.slice(0, red.length + 4)).map((r) => <RiskRow key={r.id} r={r} />)}
+          {flagged.length > red.length + 4 && (
+            <div className="pt-1 text-center">
+              <button className="text-small font-semibold text-brand" onClick={() => setShowAllRisks((v) => !v)}>
+                {showAllRisks ? "Хураах" : `Бүх анхаарах мөрийг харах (+${flagged.length - red.length - 4})`}
+              </button>
+            </div>
           )}
         </div>
       )}
 
       {/* FR-22 — мартагдсан бүртгэл */}
       {data.forgotten.length > 0 && (
-        <section className="mt-10">
+        <section id="forgotten" className="mt-10 scroll-mt-24">
           <div className="flex items-center justify-between">
             <h2 className="text-[20px] font-bold text-navy">Мартагдсан бүртгэл</h2>
             <Badge>24+ сар</Badge>
           </div>
           <p className="mt-1 text-small text-text-2">Хэрэглэхгүй бүртгэлээ устгах нь ирээдүйн алдагдлын эрсдэлийг бууруулна.</p>
           <Card className="mt-3 divide-y divide-border">
-            {data.forgotten.map((f) => (
+            {(showAllForgotten ? data.forgotten : data.forgotten.slice(0, 6)).map((f) => (
               <div key={f.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
                 <ServiceAvatar name={f.serviceName} />
                 <span className="flex-1"><span className="font-semibold text-navy">{f.serviceName}</span> <span className="num text-text-2">· сүүлд {fmtYearMonth(f.lastEmailAt)}-д имэйл ирсэн</span></span>
                 <LinkButton href={f.deleteUrl} external variant="secondary">Устгах хуудас</LinkButton>
               </div>
             ))}
+            {data.forgotten.length > 6 && (
+              <div className="px-5 py-3 text-center">
+                <button className="text-small font-semibold text-brand" onClick={() => setShowAllForgotten((v) => !v)}>{showAllForgotten ? "Хураах" : `Бүгдийг харах (${data.forgotten.length})`}</button>
+              </div>
+            )}
           </Card>
         </section>
       )}
+
+      <AccountExplorer data={data} />
     </div>
   );
 }

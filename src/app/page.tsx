@@ -18,7 +18,7 @@ function Landing() {
   const [manualOpen, setManualOpen] = useState(false);
 
   useEffect(() => {
-    if (status?.loggedIn && !error) router.replace("/money"); // Холбогдсон → /money
+    if (status?.loggedIn && !error) router.replace("/home"); // Холбогдсон → тойм
   }, [status, error, router]);
 
   return (

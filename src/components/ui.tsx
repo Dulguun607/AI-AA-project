@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
 
 type Variant = "primary" | "secondary" | "ghost";
@@ -91,7 +91,7 @@ export function DarkPanel({ className = "", children }: { className?: string; ch
     <div className={`relative overflow-hidden rounded-card bg-navy p-6 text-white shadow-[0_10px_30px_rgba(11,31,94,.25)] sm:p-7 ${className}`}>
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/[0.07]" />
       <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full border border-white/[0.07]" />
-      <div className="relative">{children}</div>
+      <div className="relative h-full">{children}</div>
     </div>
   );
 }
@@ -176,3 +176,27 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
 }
 
 export const inputCls = "h-11 w-full rounded-btn border-[1.5px] border-border bg-surface px-3.5 text-body text-text outline-none placeholder:text-text-2/70 focus:border-brand focus:ring-4 focus:ring-brand/10";
+
+/** Тоог 0-ээс өсгөж харуулна. «Хөдөлгөөн багасгах» тохиргоотой бол шууд эцсийн утгыг харуулна. */
+export function CountUp({ value, format = (n) => String(Math.round(n)), duration = 900 }: { value: number; format?: (n: number) => string; duration?: number }) {
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    if (typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(value); return; }
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setShown(a + (value - a) * eased);
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else from.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    // Хөтөч хөдөлгөөнийг зогсоосон ч (далд таб, хэвлэх г.м.) эцсийн утга заавал харагдана
+    const done = setTimeout(() => { cancelAnimationFrame(raf); setShown(value); from.current = value; }, duration + 150);
+    return () => { cancelAnimationFrame(raf); clearTimeout(done); };
+  }, [value, duration]);
+  return <span className="num">{format(shown)}</span>;
+}

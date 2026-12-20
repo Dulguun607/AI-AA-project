@@ -6,15 +6,17 @@ import { TokenBanner } from "@/components/TopBar";
 import { useStatus } from "@/components/useStatus";
 import { StatusCtx } from "@/components/shellStatus";
 import { Icon, Logo, type IconName } from "@/components/icons";
+import { ThemeButton, ThemeMenuItem } from "@/components/ThemeToggle";
 
 // §A.1 — табын дараалал нь цаг хугацааны дараалал: Өчигдөр → Өнөөдөр → Маргааш
 const TABS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/timeline", label: "Намтар", icon: "timeline" },
-  { href: "/money", label: "Мөнгө", icon: "money" },
-  { href: "/footprint", label: "Ул мөр", icon: "shield" },
+  { href: "/home", label: "Тойм", icon: "home" },
+  { href: "/timeline", label: "Сошиал мөр", icon: "timeline" },
+  { href: "/money", label: "Төлбөр", icon: "money" },
+  { href: "/footprint", label: "Сошиал бүртгэл", icon: "shield" },
   { href: "/security", label: "Аюулгүй байдал", icon: "lock" },
-  { href: "/legacy", label: "Өв", icon: "legacy" },
-  { href: "/family", label: "Гэр бүл", icon: "users" },
+  { href: "/legacy", label: "Сошиал залгамж", icon: "legacy" },
+  { href: "/family", label: "Гэр бүл багц", icon: "users" },
 ];
 const SETTINGS = { href: "/settings", label: "Тохиргоо", icon: "settings" as IconName };
 
@@ -35,7 +37,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen lg:flex">
         {/* Зүүн самбар (том дэлгэц) */}
         <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col border-r border-border bg-surface px-4 py-5 lg:flex">
-          <Link href="/money" className="px-2"><Logo /></Link>
+          <Link href="/home" className="px-2"><Logo /></Link>
           <div className="mt-8 px-2 text-[11px] font-bold uppercase tracking-[0.14em] text-text-2">Ажлын талбар</div>
           <nav className="mt-2 flex flex-col gap-1" aria-label="Үндсэн цэс">
             {TABS.map((t) => <NavItem key={t.href} {...t} active={pathname.startsWith(t.href)} />)}
@@ -54,13 +56,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           {/* Дээд мөр */}
           <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
             <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-8">
-              <div className="flex items-center gap-3 lg:hidden"><Link href="/money"><Logo size="sm" /></Link></div>
+              <div className="flex items-center gap-3 lg:hidden"><Link href="/home"><Logo size="sm" /></Link></div>
               <nav aria-label="Байршил" className="hidden items-center gap-2 text-small lg:flex">
                 <span className="text-text-2">Ажлын талбар</span>
                 <span className="text-text-2/60">/</span>
                 <span className="font-semibold text-navy">{current?.label ?? ""}</span>
               </nav>
               <div className="flex items-center gap-2">
+                <ThemeButton />
                 {status?.mock ? (
                   <span className="inline-flex items-center gap-1.5 rounded-badge border border-risk-yellow/30 bg-risk-yellow-bg px-3 py-1 text-small font-semibold text-risk-yellow">Туршилтын горим</span>
                 ) : status?.loggedIn && status.tokenValid !== false ? (
@@ -83,7 +86,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </nav>
           </header>
           {status?.loggedIn && status.tokenValid === false && <TokenBanner />}
-          <main className="mx-auto max-w-page px-4 py-8 sm:px-8 sm:py-10">{children}</main>
+          <main key={pathname} className="fade-up mx-auto max-w-page px-4 py-8 sm:px-8 sm:py-10">{children}</main>
         </div>
       </div>
     </StatusCtx.Provider>
@@ -141,6 +144,7 @@ function UserMenu({ email, name, compact }: { email?: string; name: string | nul
         <div role="menu" className={`absolute z-40 w-52 rounded-card border border-border bg-surface py-1 shadow-card ${compact ? "right-0 top-11" : "bottom-12 left-0"}`}>
           <div className="truncate border-b border-border px-4 py-2 text-[12px] text-text-2">{email}</div>
           <Link role="menuitem" href="/settings" className="flex items-center gap-2 px-4 py-2 text-small hover:bg-bg" onClick={() => setOpen(false)}><Icon name="settings" className="h-4 w-4" />Тохиргоо</Link>
+          <ThemeMenuItem />
           <a role="menuitem" href="/api/auth/logout" className="flex items-center gap-2 px-4 py-2 text-small hover:bg-bg"><Icon name="logout" className="h-4 w-4" />Гарах</a>
         </div>
       )}

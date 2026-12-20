@@ -98,3 +98,36 @@ export function FamilyBlock({ reloadKey, className = "mt-10" }: { reloadKey: num
     </section>
   );
 }
+
+/**
+ * Гэр бүлийн нэгтгэсэн тоо. BR-29: зөвхөн давхцсан үйлчилгээний дүнгээс тооцно — гишүүдийн бусад зардлыг харуулахгүй.
+ */
+export function FamilySummary() {
+  const [data, setData] = useState<FamilyResponse | null>(null);
+  useEffect(() => {
+    fetch("/api/family", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(setData).catch(() => setData(null));
+  }, []);
+  if (!data) return null;
+  const dupMonthly = data.items.reduce((t, i) => t + i.payers.reduce((a, p) => a + p.money.monthlyMnt, 0), 0);
+  const tiles = [
+    { label: "Гишүүд", value: String(Math.max(1, data.memberCount)), sub: data.memberCount > 1 ? "гэр бүлд нэгдсэн" : "зөвхөн та" },
+    { label: "Давхар үйлчилгээ", value: String(data.items.length), sub: "нэгээс олон хүн төлдөг" },
+    { label: "Давхар төлж буй", value: fmtMnt(dupMonthly), sub: "сард, нийлбэр дүн" },
+  ];
+  return (
+    <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {tiles.map((t) => (
+        <div key={t.label} className="rounded-card border border-border bg-surface p-5 shadow-card">
+          <div className="text-small font-medium text-text-2">{t.label}</div>
+          <div className="num mt-2 text-[26px] font-bold leading-[34px] text-navy">{t.value}</div>
+          <div className="mt-1 text-small text-text-2">{t.sub}</div>
+        </div>
+      ))}
+      <div className="rounded-card bg-navy p-5 text-white shadow-[0_8px_24px_rgba(11,31,94,.25)]">
+        <div className="text-small font-medium text-lime">Хэмнэх боломж</div>
+        <div className="num mt-2 text-[26px] font-bold leading-[34px]">{fmtMnt(data.totalSavingMnt * 12)}</div>
+        <div className="mt-1 text-small text-white/70">{data.totalSavingMnt > 0 ? `жилд · сард ${fmtMnt(data.totalSavingMnt)}` : "гэр бүлийн багцаар"}</div>
+      </div>
+    </div>
+  );
+}

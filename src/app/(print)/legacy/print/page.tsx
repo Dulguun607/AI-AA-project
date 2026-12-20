@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cycleLabel, fmtDate, fmtMnt, fmtMonthDay, fmtUsd, fmtYearMonth, monthsSince } from "@/lib/format";
 import type { LegacyResponse } from "@/lib/types";
+import { CHOICE_LABEL, EMPTY_PLAN, loadPlan, planKey, type LegacyPlan } from "@/lib/legacyPlan";
 
 // §10.3 — A4 хэвлэх харагдац. BR-28: token, нууц үг, хэш, картын 4 орон ОРОХГҮЙ.
 // Цаасан дээр хэвлэгдэх тул улаан өнгө ашиглахгүй. Холбоосыг текстээр (дарах биш) бичнэ.
@@ -23,7 +24,8 @@ function LegacyPrint() {
   const router = useRouter();
   const [data, setData] = useState<LegacyResponse | null>(null);
   const [error, setError] = useState(false);
-  const trustee = params.get("trustee");
+  const [plan, setPlan] = useState<LegacyPlan>(EMPTY_PLAN);
+  const trustee = params.get("trustee") || plan.trustee;
 
   useEffect(() => {
     fetch("/api/legacy", { cache: "no-store" })
@@ -32,7 +34,12 @@ function LegacyPrint() {
         if (!r.ok) throw new Error();
         return r.json();
       })
-      .then((d) => d && setData(d))
+      .then((d) => {
+        if (!d) return;
+        // Заавар зөвхөн хөтчид хадгалагддаг — эзэмшигчийн имэйлээр уншина
+        try { setPlan(loadPlan(localStorage.getItem(planKey(d.owner)))); } catch { /* заавар алга */ }
+        setData(d);
+      })
       .catch(() => setError(true));
   }, [router]);
 
@@ -79,7 +86,8 @@ function LegacyPrint() {
                   {s.amountMnt != null ? fmtMnt(s.amountMnt) : "—"}
                 </td>
                 <td className="py-1 pr-2">{cycleLabel(s.billingCycle)}</td>
-                <td className="py-1 text-right">{s.nextPaymentDate ? `${fmtMonthDay(s.nextPaymentDate)}-нд` : "—"}</td>
+                <td className="py-1 pr-2 text-right">{s.nextPaymentDate ? `${fmtMonthDay(s.nextPaymentDate)}-нд` : "—"}</td>
+                <td className="py-1 text-right font-sans font-semibold">{plan.choices[`sub:${s.name}`] ? CHOICE_LABEL[plan.choices[`sub:${s.name}`]] : ""}</td>
               </tr>
             ))}
           </tbody>
@@ -96,9 +104,10 @@ function LegacyPrint() {
                 </td>
                 <td className="py-0.5 pr-2">{a.domain}</td>
                 <td className="py-0.5 pr-2">{a.firstSeenAt ? `${fmtYearMonth(a.firstSeenAt)}-аас` : "—"}</td>
-                <td className="py-0.5">
+                <td className="py-0.5 pr-2">
                   {a.isActive ? "идэвхтэй" : monthsSince(a.lastEmailAt) >= 24 ? "24+ сар идэвхгүй" : "12+ сар идэвхгүй"}
                 </td>
+                <td className="py-0.5 text-right font-sans font-semibold">{plan.choices[`acc:${a.domain}`] ? CHOICE_LABEL[plan.choices[`acc:${a.domain}`]] : ""}</td>
               </tr>
             ))}
           </tbody>
@@ -112,6 +121,7 @@ function LegacyPrint() {
         </p>
 
         <Rule title="4. ТЭМДЭГЛЭЛ" />
+        {Object.keys(plan.choices).length > 0 && <p className="mt-2">Мөр бүрийн баруун талын «Устгах / Цуцлах / Дурсгалын болгох / Шилжүүлэх» нь эзэмшигчийн үлдээсэн заавар.</p>}
         <p className="mt-2">Энэ баримтад нууц үг, нэвтрэх эрх байхгүй.</p>
         <p>Жагсаалт нь Gmail-ийн имэйлээс автоматаар сэргээгдсэн бөгөөд бүрэн гүйцэд байх баталгаагүй.</p>
         <p>Ул мөр хуулийн зөвлөгөө өгөхгүй.</p>

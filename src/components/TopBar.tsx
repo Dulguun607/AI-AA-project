@@ -16,7 +16,7 @@ export function TopBar({ status }: { status: Status | null }) {
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto flex h-16 max-w-shell items-center justify-between px-4 sm:px-6">
-        <Link href={status?.loggedIn ? "/money" : "/"} aria-label="Ул мөр"><Logo /></Link>
+        <Link href={status?.loggedIn ? "/home" : "/"} aria-label="Ул мөр"><Logo /></Link>
         {status?.loggedIn && (
           <div ref={ref} className="relative">
             <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-2 rounded-btn px-2 py-1 text-small text-text-2 hover:bg-bg" aria-haspopup="menu" aria-expanded={open}>

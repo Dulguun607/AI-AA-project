@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { WrappedCard } from "@/components/WrappedCard";
 import { Badge, Card, DarkPanel, EmptyState, Eyebrow, LinkButton, PageHeader, Skeleton } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { fmtMnt, fmtYearMonth } from "@/lib/format";
@@ -28,7 +29,7 @@ export default function TimelinePage() {
   if (data.totalAccounts === 0) {
     return (
       <>
-        <PageHeader eyebrow="Өчигдөр" title="Таны цахим намтар" />
+        <PageHeader eyebrow="Өчигдөр" title="Сошиал мөр" />
         <EmptyState icon={<Icon name="timeline" className="h-6 w-6" />} title="Бүртгэл олдсонгүй" description="Эхлээд Gmail-ээ холбоно уу." action={<LinkButton href="/scan">Скан хийх</LinkButton>} />
       </>
     );
@@ -37,10 +38,11 @@ export default function TimelinePage() {
   const hasTotal = data.estTotalMnt != null;
   return (
     <div>
-      <PageHeader eyebrow="Өчигдөр" title="Таны цахим намтар"
+      <PageHeader eyebrow="Өчигдөр" title="Сошиал мөр"
         description={<span className="num">{data.firstYear} оноос хойш · {data.totalAccounts} бүртгэл{hasTotal && <> · ойролцоогоор {fmtMnt(data.estTotalMnt!)}</>}</span>}
-        actions={<LinkButton href="/money" variant="secondary">Мөнгөө харах <Icon name="arrow" className="h-4 w-4" /></LinkButton>} />
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+        actions={<LinkButton href="/money" variant="secondary">Төлбөр харах <Icon name="arrow" className="h-4 w-4" /></LinkButton>} />
+      <WrappedCard data={data} />
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
       <div>
 
       {data.years.length < 2 ? (
@@ -89,12 +91,15 @@ export default function TimelinePage() {
 const MAX_DOTS = 12;
 
 function YearRow({ y }: { y: TimelineYear }) {
-  const shown = y.names.slice(0, 3);
+  const [open, setOpen] = useState(false);
+  const shown = open ? y.names : y.names.slice(0, 3);
   return (
     <li className="relative flex gap-4 border-b border-border py-4 last:border-b-0">
       <div className="num w-16 shrink-0 text-[18px] font-bold text-navy">{y.year}</div>
       {/* Timeline-ийн тэнхлэг */}
-      <div className="w-px shrink-0 self-stretch bg-border" aria-hidden />
+      <div className="relative w-px shrink-0 self-stretch bg-border" aria-hidden>
+        <span className={`absolute -left-[5px] top-2 h-[11px] w-[11px] rounded-full border-2 border-surface ${y.isPeak ? "bg-brand" : "bg-navy/30"}`} />
+      </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1" aria-hidden>
@@ -108,15 +113,23 @@ function YearRow({ y }: { y: TimelineYear }) {
             <span className="num font-semibold text-navy">{y.count} бүртгэл</span>
           </div>
         </div>
-        <p className="mt-1 text-small text-text-2">
-          {shown.join(" · ")}
-          {y.names.length > shown.length && <span className="num"> · +{y.names.length - shown.length}</span>}
-        </p>
+        {open ? (
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {y.names.map((n) => <li key={n} className="rounded-badge border border-border bg-bg px-2.5 py-0.5 text-[12px] font-medium text-navy">{n}</li>)}
+          </ul>
+        ) : (
+          <p className="mt-1 text-small text-text-2">{shown.join(" · ")}</p>
+        )}
+        {y.names.length > 3 && (
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="num mt-1 inline-flex items-center gap-1 text-small font-semibold text-brand">
+            {open ? "Хураах" : `Бүгдийг харах (+${y.names.length - 3})`}<Icon name="chevron" className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+          </button>
+        )}
         {y.firstSubscription && (
           <p className="num mt-1 text-small">Эхний захиалга: {y.firstSubscription.name}, одоогийн үнээр сард {fmtMnt(y.firstSubscription.monthlyMnt)}</p>
         )}
-        {y.isPeak && y.monthlySpendMnt > 0 && (
-          <p className="num mt-1 text-small">Сарын зардал: ~{fmtMnt(y.monthlySpendMnt)}</p>
+        {y.monthlySpendMnt > 0 && (
+          <p className="num mt-1 text-small text-text-2">Оны эцсийн сарын зардал: ~{fmtMnt(y.monthlySpendMnt)}</p>
         )}
         {y.abandoned > 0 && (
           <p className="num mt-1 text-small text-text-2">{y.abandoned} бүртгэл эндээс хойш хэрэглэгдээгүй бололтой</p>

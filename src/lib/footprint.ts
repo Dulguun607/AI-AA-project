@@ -48,6 +48,7 @@ export async function footprintView(userId: string): Promise<FootprintResponse> 
       subAmountMnt: sub ? toMnt(sub.amount, sub.currency) : null,
       subCycle: sub?.billingCycle ?? null,
       lastEmailAt: a.lastEmailAt,
+      firstSeenAt: a.firstSeenAt,
       actionUrl,
     });
 

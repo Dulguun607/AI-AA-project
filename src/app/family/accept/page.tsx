@@ -57,7 +57,7 @@ function Accept() {
       <>
         <h1 className="text-[30px] font-bold leading-[38px] tracking-tight text-navy">Холбогдлоо</h1>
         <p className="mt-2 text-text-2">Та {inv?.state === "ok" && inv.inviterEmail}-ийн гэр бүлд нэгдлээ. Давхцсан захиалга Мөнгө таб дээр харагдана.</p>
-        <div className="mt-5">{hasData ? <LinkButton href="/money">Мөнгө рүү очих</LinkButton> : <LinkButton href="/scan">Шуудангаа скан хийх</LinkButton>}</div>
+        <div className="mt-5">{hasData ? <LinkButton href="/money">Төлбөр рүү очих</LinkButton> : <LinkButton href="/scan">Шуудангаа скан хийх</LinkButton>}</div>
       </>
     );
   } else if (done === "declined") body = <p>Урилгаас татгалзлаа.</p>;

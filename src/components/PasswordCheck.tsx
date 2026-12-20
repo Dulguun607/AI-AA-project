@@ -96,7 +96,7 @@ export function PasswordCheck({ loggedIn = false }: { loggedIn?: boolean }) {
               )}
               {loggedIn && (
                 <p className="mt-2 text-small text-text-2">
-                  <Link href="/footprint" className="text-brand">Ул мөр</Link> дээр алдагдалд өртсөн бүртгэлүүдээ хараарай.
+                  <Link href="/footprint" className="text-brand">Сошиал бүртгэл</Link> хэсэгт алдагдалд өртсөн бүртгэлүүдээ хараарай.
                 </p>
               )}
             </div>

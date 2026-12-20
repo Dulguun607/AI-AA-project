@@ -1,12 +1,14 @@
 "use client";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Badge, Button, EmptyState, InfoStrip, LinkButton, PageHeader, SectionCard, ServiceAvatar, Skeleton, StatTile, TableHead } from "@/components/ui";
+import { Badge, Button, CountUp, EmptyState, InfoStrip, LinkButton, PageHeader, SectionCard, ServiceAvatar, Skeleton, StatTile, TableHead } from "@/components/ui";
+import { CategoryBreakdown, PaymentCalendar, SavingsCard, SpendChart } from "@/components/MoneyInsights";
+import { savings } from "@/lib/insights";
 import { Icon } from "@/components/icons";
 import { ManualAddModal } from "@/components/ManualAddModal";
 import { FamilyBlock, ZombieCards } from "@/components/MoneyExtras";
 import { cycleLabel, fmtMnt, fmtMoney, fmtMonthDay, fmtUsd } from "@/lib/format";
-import type { Confidence, SubscriptionItem, SubscriptionsResponse } from "@/lib/types";
+import type { Confidence, FamilyResponse, SubscriptionItem, SubscriptionsResponse } from "@/lib/types";
 
 const CONF: Record<Confidence, { label: string; tone: "good" | "brand" | "neutral" }> = {
   high: { label: "Өндөр", tone: "good" },
@@ -21,6 +23,7 @@ function Money() {
   const [data, setData] = useState<SubscriptionsResponse | null>(null);
   const [error, setError] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [family, setFamily] = useState<FamilyResponse | null>(null);
 
   const load = useCallback(async () => {
     setError(false);
@@ -29,6 +32,7 @@ function Money() {
       if (!r.ok) throw new Error();
       setData(await r.json());
       setReloadKey((k) => k + 1);
+      fetch("/api/family", { cache: "no-store" }).then((f) => (f.ok ? f.json() : null)).then(setFamily).catch(() => setFamily(null));
     } catch {
       setError(true);
     }
@@ -38,6 +42,8 @@ function Money() {
   async function patch(id: string, status: "active" | "cancelled" | "dismissed") {
     await fetch(`/api/subscriptions/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
   }
+
+  const saves = useMemo(() => (data ? savings(data, family) : []), [data, family]);
 
   if (error) {
     return (
@@ -77,12 +83,12 @@ function Money() {
 
   return (
     <>
-      <PageHeader eyebrow="Захиалгын хяналт" title="Мөнгө" description="Төлбөр болон дараагийн сунгалтаа нэг дор хараарай."
+      <PageHeader eyebrow="Захиалгын хяналт" title="Төлбөр" description="Төлбөр болон дараагийн сунгалтаа нэг дор хараарай."
         actions={<Button onClick={() => setManualOpen(true)}><Icon name="plus" className="h-4 w-4" strokeWidth={2.4} />Гараар нэмэх</Button>} />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatTile icon="money" label="Сарын зардал" value={fmtMnt(data.monthlyTotal)} sub={`${data.activeCount} идэвхтэй захиалга`} />
-        <StatTile icon="calendar" label="Жилд" value={fmtMnt(data.yearlyTotal)} sub={data.usdMonthly > 0 ? `Үүнээс ${fmtUsd(data.usdMonthly)} ханшаар` : "Бүгд төгрөгөөр"} />
+        <StatTile icon="money" label="Сарын зардал" value={<CountUp value={data.monthlyTotal} format={fmtMnt} />} sub={`${data.activeCount} идэвхтэй захиалга`} />
+        <StatTile icon="calendar" label="Жилд" value={<CountUp value={data.yearlyTotal} format={fmtMnt} />} sub={data.usdMonthly > 0 ? `Үүнээс ${fmtUsd(data.usdMonthly)} ханшаар` : "Бүгд төгрөгөөр"} />
         <StatTile dark icon="bell" label="Дараагийн төлбөр"
           value={next ? (next.amountMnt != null ? fmtMnt(next.amountMnt) : "—") : "—"}
           sub={next ? `${next.name} · ${fmtMonthDay(next.nextPaymentDate)}-нд` : "Товлогдсон төлбөр алга"} />
@@ -91,7 +97,20 @@ function Money() {
 
       <ZombieCards items={data.zombies} onChanged={load} />
 
-      <div className="mt-8">
+      {confirmed.some((i) => i.status === "active") && (
+        <>
+          <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-[1.5fr_1fr]">
+            <SpendChart items={data.items} />
+            <SavingsCard items={saves} />
+          </div>
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+            <PaymentCalendar items={data.items} />
+            <CategoryBreakdown items={data.items} />
+          </div>
+        </>
+      )}
+
+      <div id="subs" className="mt-8 scroll-mt-24">
         {confirmed.length === 0 ? (
           <EmptyState icon={<Icon name="mail" className="h-6 w-6" />} title="Баримтын имэйл олдсонгүй" description="Таны шуудангаас дэмжсэн үйлчилгээний баримт олдсонгүй. Захиалгаа гараар нэмж болно."
             action={<div className="flex flex-wrap justify-center gap-2"><Button onClick={() => setManualOpen(true)}><Icon name="plus" className="h-4 w-4" strokeWidth={2.4} />Гараар нэмэх</Button><LinkButton href="/scan" variant="secondary">Дахин скан хийх</LinkButton></div>} />

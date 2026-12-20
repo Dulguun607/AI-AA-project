@@ -37,11 +37,48 @@
   --good: #00875A;
 }
 
+/* Харанхуй горим — html.dark. Navy нь самбарын өнгөөр үлдэж, navy бичгийг цайвар болгоно. */
+html.dark {
+  color-scheme: dark;
+  --bg-rgb: 9 14 34;
+  --surface-rgb: 16 24 52;
+  --border-rgb: 37 49 88;
+  --text-rgb: 228 233 246;
+  --text-2-rgb: 148 160 194;
+  --brand-rgb: 22 163 106;
+  --navy-rgb: 20 40 110;
+  --navy-2-rgb: 34 56 140;
+  --risk-red-rgb: 240 110 110;
+  --risk-red-bg-rgb: 58 22 32;
+  --risk-yellow-rgb: 230 172 60;
+  --risk-yellow-bg-rgb: 54 41 16;
+  --good-rgb: 52 190 130;
+  --bg: #090E22;
+  --surface: #101834;
+  --border: #253158;
+  --text: #E4E9F6;
+  --text-2: #94A0C2;
+  --brand: #16A36A;
+}
+html.dark .text-navy { color: rgb(var(--text-rgb)); }
+html.dark .bg-lime.text-navy, html.dark .bg-lime .text-navy, html.dark .text-navy.bg-lime { color: #0B1F5E; }
+html.dark [class*="bg-navy/"] { background-color: rgb(255 255 255 / 0.07); }
+html.dark [class*="border-[#C3CDE3]"] { border-color: rgb(var(--border-rgb)); }
+html.dark [class*="border-[#C3CDE3]"]:hover { border-color: rgb(var(--text-2-rgb)); }
+html.dark .text-\[\#2F6410\] { color: rgb(var(--lime-rgb)); }
+html.dark .ring-navy { --tw-ring-color: rgb(var(--lime-rgb)); }
+html.dark .border-navy { border-color: rgb(var(--text-2-rgb)); }
+html.dark .skeleton { background: #1A2550; }
+
 html { background: var(--bg); color: var(--text); }
 body { font-family: Inter, -apple-system, "Segoe UI", sans-serif; font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased; }
 
 /* Бүх тоон дүн tabular (§0.2) */
 .num, table, [data-num] { font-variant-numeric: tabular-nums; }
+
+@keyframes ulmur-fade-up { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.fade-up { animation: ulmur-fade-up .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .fade-up { animation: none; } }
 
 @keyframes ulmur-spin { to { transform: rotate(360deg); } }
 .spin { animation: ulmur-spin 0.9s linear infinite; }

@@ -115,6 +115,8 @@ export interface SubscriptionItem {
   isTrial: boolean;
   source: "gmail" | "manual";
   cancelUrl: string | null;
+  startedAt: string | null; // анх илэрсэн баримт — зардлын түүхийн тоймд
+  category: string | null; // services.json-ийн ангилал
 }
 
 /** BR-30 — идэвхтэй төлбөр + 6+ сар имэйлгүй */
@@ -210,6 +212,7 @@ export interface RiskItem {
   subAmountMnt: number | null;
   subCycle: BillingCycle | null;
   lastEmailAt: string | null;
+  firstSeenAt: string | null;
   actionUrl: string | null;
 }
 

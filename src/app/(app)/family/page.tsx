@@ -1,6 +1,6 @@
 "use client";
 import { FamilyMembers } from "@/components/FamilyMembers";
-import { FamilyBlock } from "@/components/MoneyExtras";
+import { FamilyBlock, FamilySummary } from "@/components/MoneyExtras";
 import { DarkPanel, Eyebrow, PageHeader } from "@/components/ui";
 import { Icon } from "@/components/icons";
 
@@ -8,8 +8,9 @@ import { Icon } from "@/components/icons";
 export default function FamilyPage() {
   return (
     <div>
-      <PageHeader eyebrow="Хамтдаа" title="Гэр бүл"
+      <PageHeader eyebrow="Хамтдаа" title="Гэр бүл багц"
         description="Гэр бүлийн гишүүдээ нэмж, давхар төлж буй захиалгаа олж, гэр бүлийн багцаар хэмнээрэй." />
+      <FamilySummary />
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0">
