@@ -52,12 +52,12 @@ function Landing() {
               <div id="connect" />
               <div className="flex items-center gap-3">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand/10 text-brand"><Icon name="mail" /></span>
-                <h2 className="text-[18px] font-bold text-navy">Gmail-ээ холбоод бүтэн зургийг хар</h2>
+                <h2 className="text-[18px] font-bold text-navy">Gmail-ээ холбоод subscription төлбөр татагдахаас өмнө мэдэгдэл авдаг болоорой.</h2>
               </div>
               <ul className="mt-4 space-y-2 text-text-2">
-                <li className="flex gap-2.5"><Icon name="mail" className="mt-[3px] h-4 w-4 shrink-0 text-brand" />Зөвхөн төлбөрийн баримт, бүртгэлийн баталгаажуулалтыг уншина.</li>
-                <li className="flex gap-2.5"><Icon name="shield" className="mt-[3px] h-4 w-4 shrink-0 text-brand" />Имэйл илгээх, засах, устгах боломжгүй.</li>
-                <li className="flex gap-2.5"><Icon name="lock" className="mt-[3px] h-4 w-4 shrink-0 text-brand" />Захидлын агуулгыг хадгалахгүй. Хэзээ ч салгаж болно.</li>
+                <li className="flex gap-2.5"><Icon name="mail" className="mt-[3px] h-4 w-4 shrink-0 text-brand" />Таны имэйлээс зөвхөн subscription үйлчилгээнүүдийн мэдээллийг харна.</li>
+                <li className="flex gap-2.5"><Icon name="shield" className="mt-[3px] h-4 w-4 shrink-0 text-brand" />Таны өмнөөс имэйл илгээх, засах, устгах үйлдэл хийхгүй.</li>
+                <li className="flex gap-2.5"><Icon name="lock" className="mt-[3px] h-4 w-4 shrink-0 text-brand" />Таны имэйл дэх мэдээллийг огт хадгалахгүй.</li>
               </ul>
               <Button
                 className="mt-5 h-12 w-full text-[16px]"
@@ -67,9 +67,9 @@ function Landing() {
                   window.location.href = "/api/auth/login";
                 }}
               >
-                {redirecting ? "Google руу шилжиж байна…" : <>Google-ээр холбох <Icon name="arrow" className="h-4 w-4" /></>}
+                {redirecting ? "Google руу шилжиж байна…" : <>Gmail хаягаа холбох <Icon name="arrow" className="h-4 w-4" /></>}
               </Button>
-              <p className="mt-2 text-center text-small text-text-2">Зөвхөн унших эрх · Хэзээ ч салгаж, бүх өгөгдлөө устгаж болно</p>
+              <p className="mt-2 text-center text-small text-text-2">Subscription үйлчилгээгээ нэг дороос харахын тулд Gmail холбохыг зөвшөөрч байна.</p>
             </Card>
           </div>
 
@@ -77,8 +77,8 @@ function Landing() {
         </section>
 
         <section className="border-t border-border py-12">
-          <Eyebrow>Гол боломжууд</Eyebrow>
-          <h2 className="mt-2 text-[28px] font-bold tracking-tight text-navy">Бүх ул мөр нэг дор</h2>
+          <Eyebrow>Үйлчилгээний давуу талууд</Eyebrow>
+          <h2 className="mt-2 text-[28px] font-bold tracking-tight text-navy">Бүх subscription-ээ нэг дороос харах боломж/h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((f, i) => (
               <Card key={f.title} className="p-5">
@@ -100,10 +100,10 @@ function Landing() {
 }
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
-  { icon: "timeline", title: "Намтар", text: "Хэдэн онд хаана бүртгүүлснээ он оноор нь хараарай." },
-  { icon: "money", title: "Мөнгө", text: "Идэвхтэй захиалга, сарын нийт зардал, мартсан төлбөр." },
-  { icon: "shield", title: "Ул мөр", text: "Алдагдалд өртсөн бүртгэл ба нууц үг солих холбоос." },
-  { icon: "legacy", title: "Өв", text: "Цахим хөрөнгийн жагсаалтыг итгэмжит хүндээ хэвлэж үлдээх." },
+  { icon: "timeline", title: "Subscription түүхээ харах", text: "Имэйлээ холбосон үйлчилгээний түүхүүдийг нэг дороос хараарай." },
+  { icon: "money", title: "Урьдчилж мэдэх", text: "Ашиглахаа больсон үйлчилгээний төлбөр татагдахаас өмнө сануулга аваарай." },
+  { icon: "shield", title: "Хялбар journey", text: "Ашиглах шаардлагагүй болсон үйлчилгээгээ хялбараар цуцлаарай." },
+  { icon: "legacy", title: "Гэр бүлээрээ ашиглах", text: "Цахим хөрөнгийн жагсаалтыг итгэмжит хүндээ хэвлэж үлдээх." },
 ];
 
 /** Баруун талын хар хөх жишээ самбар — бодит өгөгдөл биш, "Жишээ" гэж тэмдэглэсэн */
