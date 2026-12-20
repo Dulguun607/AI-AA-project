@@ -3,10 +3,30 @@
 
 export type StrengthScore = 0 | 1 | 2 | 3 | 4;
 
+export type AttackKey = "online_throttled" | "online" | "offline_slow" | "offline_fast";
+
+export interface AttackScenario {
+  key: AttackKey;
+  label: string;
+  desc: string;
+  /** Дундаж тайлах хугацаа, секундээр */
+  seconds: number;
+  time: string;
+}
+
 export interface StrengthResult {
   score: StrengthScore;
   label: string;
+  /** Хамгийн муу тохиолдол (офлайн, хурдан хэш) */
   crackTime: string;
+  crackSeconds: number;
+  /** Тэмдэгтийн тоо */
+  length: number;
+  /** Ашигласан тэмдэгтийн сангийн хэмжээ */
+  pool: number;
+  /** Ойролцоо энтропи, битээр */
+  bits: number;
+  scenarios: AttackScenario[];
   checks: { key: string; label: string; ok: boolean }[];
   tip: string | null;
 }
@@ -57,16 +77,29 @@ function fmtDuration(sec: number): string {
     [60, "секунд"], [60, "минут"], [24, "цаг"], [30, "хоног"], [12, "сар"], [100, "жил"],
   ];
   let v = sec;
-  for (const [step, name] of units) {
+  for (const [step, name] of units.slice(0, 5)) {
     if (v < step) return `${Math.max(1, Math.round(v))} ${name}`;
     v /= step;
   }
-  return v < 10 ? "100+ жил" : "олон зуун жил";
+  // v одоо жилээр
+  if (v < 1000) return `${Math.round(v)} жил`;
+  if (v < 1e6) return `${Math.round(v / 1e3)} мянган жил`;
+  if (v < 1e9) return `${Math.round(v / 1e6)} сая жил`;
+  if (v < 1e12) return `${Math.round(v / 1e9)} тэрбум жил`;
+  return "их наяд жил";
 }
 
+export { fmtDuration };
+
+// zxcvbn-ий түгээмэл таамаглал: секундэд хийх таамгийн тоо
+const ATTACKS: { key: AttackKey; label: string; desc: string; rate: number }[] = [
+  { key: "online_throttled", label: "Сайтаар, хамгаалалттай", desc: "Нэвтрэх хуудсаар цагт 100 оролдлого (түгжээ, CAPTCHA-тай)", rate: 100 / 3600 },
+  { key: "online", label: "Сайтаар, хамгаалалтгүй", desc: "Нэвтрэх хуудсаар секундэд 10 оролдлого", rate: 10 },
+  { key: "offline_slow", label: "Сангаас, удаан хэш", desc: "Сайтын нууц үгийн сан алдагдсан, bcrypt зэрэг удаан хэштэй", rate: 1e4 },
+  { key: "offline_fast", label: "Сангаас, хурдан хэш", desc: "Сан алдагдсан, MD5/SHA-1 хэш, GPU-гаар секундэд 10 тэрбум", rate: 1e10 },
+];
+
 const LABELS = ["Маш сул", "Сул", "Дунд", "Сайн", "Маш сайн"] as const;
-// Офлайн халдлага: секундэд 10 тэрбум таамаг (хэш алдагдсан үеийн муу тохиолдол)
-const GUESSES_PER_SEC = 1e10;
 
 export function scorePassword(pw: string): StrengthResult {
   const lower = /\p{Ll}/u.test(pw);
@@ -97,7 +130,12 @@ export function scorePassword(pw: string): StrengthResult {
   else if (/^\d+$/.test(pw)) bits = Math.min(bits, len * 3.32);
 
   const score: StrengthScore = bits < 28 ? 0 : bits < 40 ? 1 : bits < 60 ? 2 : bits < 80 ? 3 : 4;
-  const seconds = Math.pow(2, bits) / GUESSES_PER_SEC / 2;
+  const guesses = Math.pow(2, bits) / 2; // дунджаар түлхүүрийн орон зайн хагас
+  const scenarios: AttackScenario[] = ATTACKS.map((a) => {
+    const sec = guesses / a.rate;
+    return { key: a.key, label: a.label, desc: a.desc, seconds: sec, time: fmtDuration(sec) };
+  });
+  const seconds = scenarios[scenarios.length - 1].seconds;
 
   const checks = [
     { key: "len", label: "12+ тэмдэгт", ok: len >= 12 },
@@ -116,5 +154,8 @@ export function scorePassword(pw: string): StrengthResult {
   else if (!symbol || !upper || !digit) tip = "Том үсэг, тоо, тусгай тэмдэгт нэмбэл илүү бат бөх болно.";
   else if (score < 4) tip = "Улам урт болгож, сайт бүрт өөр нууц үг ашиглаарай.";
 
-  return { score, label: LABELS[score], crackTime: fmtDuration(seconds), checks, tip };
+  return {
+    score, label: LABELS[score], crackTime: fmtDuration(seconds), crackSeconds: seconds,
+    length: len, pool, bits: Math.round(bits), scenarios, checks, tip,
+  };
 }
