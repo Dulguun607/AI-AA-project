@@ -29,7 +29,7 @@ function Landing() {
         <section className="grid items-start gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
           <div className="flex flex-col gap-6">
             <div>
-              <span className="inline-flex rounded-badge bg-brand/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.12em] text-brand">Цахим ул мөрийн хяналт</span>
+              <span className="inline-flex rounded-badge bg-brand/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.12em] text-brand">Subscription tracker</span>
               <h1 className="mt-4 text-[40px] font-bold leading-[46px] tracking-tight text-navy sm:text-[52px] sm:leading-[58px]">
                 Таны имэйл <span className="text-brand">юу мэддэг</span> вэ?
               </h1>
@@ -43,7 +43,7 @@ function Landing() {
             {error && (
               <Notice action={error === "access_denied" && status?.loggedIn ? <Button variant="secondary" onClick={() => setManualOpen(true)}>Гараар нэмэх</Button> : undefined}>
                 {error === "access_denied"
-                  ? "Зөвшөөрөл олгогдоогүй тул илрүүлэлт эхлэхгүй. Захиалгаа гараар нэмэх боломжтой."
+                  ? "Зөвшөөрөл олгогдоогүй тул илрүүлэлт эхлэхгүй. Subscription гараар нэмэх боломжтой."
                   : "Холбох үед алдаа гарлаа. Дахин оролдоно уу."}
               </Notice>
             )}
