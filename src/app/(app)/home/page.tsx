@@ -189,7 +189,7 @@ export default function HomePage() {
 
       <h2 className="mt-10 text-[20px] font-bold text-navy">Модулиуд</h2>
       <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <ModuleCard href="/timeline" icon="timeline" title="Сошиал мөр" value={`${tl.totalAccounts} бүртгэл`} sub={tl.firstYear ? `${tl.firstYear} оноос хойш` : "—"} />
+        <ModuleCard href="/timeline" icon="timeline" title="Цахим түүх" value={`${tl.totalAccounts} бүртгэл`} sub={tl.firstYear ? `${tl.firstYear} оноос хойш` : "—"} />
         <ModuleCard href="/money" icon="money" title="Төлбөр" value={`${fmtMnt(money.monthlyTotal)}/сар`} sub={`Хамгийн үнэтэй: ${topSub(money)}`} />
         <ModuleCard href="/footprint" icon="shield" title="Сошиал бүртгэл" value={`${red + yellow} эрсдэл`} sub={`${fp.forgotten.length} мартагдсан бүртгэл`} />
         <ModuleCard href="/security" icon="lock" title="Аюулгүй байдал" value={`${score.score}/100 · ${score.grade}`} sub={nextSecurity ? `Дараагийн: ${nextSecurity.title}` : "Бүх алхам хийгдсэн"} />

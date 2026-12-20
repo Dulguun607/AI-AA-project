@@ -32,7 +32,7 @@ export function WrappedCard({ data }: { data: TimelineResponse }) {
     peak ? `• Оргил жил: ${peak.year} — ${peak.count} шинэ бүртгэл` : "",
     abandoned ? `• ${abandoned} бүртгэлээ мартсан бололтой` : "",
     data.estTotalMnt != null ? `• Захиалгад ойролцоогоор ${fmtMnt(data.estTotalMnt)} төлсөн` : "",
-    "Ул мөр-өөр шалгав.",
+    "Сошиал мөр-өөр шалгав.",
   ].filter(Boolean).join("\n");
 
   const share = async () => {

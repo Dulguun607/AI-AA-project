@@ -65,7 +65,7 @@ function LegacyPrint() {
           <dt>Эзэмшигч</dt><dd>{data.owner}</dd>
           <dt>Үүсгэсэн</dt><dd>{fmtDate(data.generatedAt)}</dd>
           <dt>Итгэмжит хүн</dt><dd>{trustee || "—"}</dd>
-          <dt>Эх сурвалж</dt><dd>Ул мөр · Gmail-ийн автомат илрүүлэлт</dd>
+          <dt>Эх сурвалж</dt><dd>Сошиал мөр · Gmail-ийн автомат илрүүлэлт</dd>
         </dl>
 
         <Rule title="1. ТӨЛБӨРТЭЙ ЗАХИАЛГА" right={`${data.subscriptions.length} мөр`} />
@@ -124,7 +124,7 @@ function LegacyPrint() {
         {Object.keys(plan.choices).length > 0 && <p className="mt-2">Мөр бүрийн баруун талын «Устгах / Цуцлах / Дурсгалын болгох / Шилжүүлэх» нь эзэмшигчийн үлдээсэн заавар.</p>}
         <p className="mt-2">Энэ баримтад нууц үг, нэвтрэх эрх байхгүй.</p>
         <p>Жагсаалт нь Gmail-ийн имэйлээс автоматаар сэргээгдсэн бөгөөд бүрэн гүйцэд байх баталгаагүй.</p>
-        <p>Ул мөр хуулийн зөвлөгөө өгөхгүй.</p>
+        <p>Сошиал мөр хуулийн зөвлөгөө өгөхгүй.</p>
         <div className="mt-4 border-b-2 border-black" />
       </article>
     </div>

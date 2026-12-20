@@ -29,7 +29,7 @@ export default function TimelinePage() {
   if (data.totalAccounts === 0) {
     return (
       <>
-        <PageHeader eyebrow="Өчигдөр" title="Сошиал мөр" />
+        <PageHeader eyebrow="Өчигдөр" title="Цахим түүх" />
         <EmptyState icon={<Icon name="timeline" className="h-6 w-6" />} title="Бүртгэл олдсонгүй" description="Эхлээд Gmail-ээ холбоно уу." action={<LinkButton href="/scan">Скан хийх</LinkButton>} />
       </>
     );
@@ -38,7 +38,7 @@ export default function TimelinePage() {
   const hasTotal = data.estTotalMnt != null;
   return (
     <div>
-      <PageHeader eyebrow="Өчигдөр" title="Сошиал мөр"
+      <PageHeader eyebrow="Өчигдөр" title="Цахим түүх"
         description={<span className="num">{data.firstYear} оноос хойш · {data.totalAccounts} бүртгэл{hasTotal && <> · ойролцоогоор {fmtMnt(data.estTotalMnt!)}</>}</span>}
         actions={<LinkButton href="/money" variant="secondary">Төлбөр харах <Icon name="arrow" className="h-4 w-4" /></LinkButton>} />
       <WrappedCard data={data} />

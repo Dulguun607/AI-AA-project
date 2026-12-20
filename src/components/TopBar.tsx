@@ -16,7 +16,7 @@ export function TopBar({ status }: { status: Status | null }) {
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto flex h-16 max-w-shell items-center justify-between px-4 sm:px-6">
-        <Link href={status?.loggedIn ? "/home" : "/"} aria-label="Ул мөр"><Logo /></Link>
+        <Link href={status?.loggedIn ? "/home" : "/"} aria-label="Сошиал мөр"><Logo /></Link>
         {status?.loggedIn && (
           <div ref={ref} className="relative">
             <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-2 rounded-btn px-2 py-1 text-small text-text-2 hover:bg-bg" aria-haspopup="menu" aria-expanded={open}>
@@ -64,7 +64,7 @@ export function Footer() {
   return (
     <footer className="mt-16 border-t border-border">
       <div className="mx-auto flex max-w-shell flex-wrap items-center justify-between gap-2 px-4 py-6 text-small text-text-2 sm:px-6">
-        <span>© 2026 Ул мөр</span>
+        <span>© 2026 Сошиал мөр</span>
         <span>Зөвхөн унших эрх · Захидлын агуулгыг хадгалахгүй</span>
       </div>
     </footer>

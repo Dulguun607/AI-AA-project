@@ -11,7 +11,7 @@ import { ThemeButton, ThemeMenuItem } from "@/components/ThemeToggle";
 // §A.1 — табын дараалал нь цаг хугацааны дараалал: Өчигдөр → Өнөөдөр → Маргааш
 const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/home", label: "Тойм", icon: "home" },
-  { href: "/timeline", label: "Сошиал мөр", icon: "timeline" },
+  { href: "/timeline", label: "Цахим түүх", icon: "timeline" },
   { href: "/money", label: "Төлбөр", icon: "money" },
   { href: "/footprint", label: "Сошиал бүртгэл", icon: "shield" },
   { href: "/security", label: "Аюулгүй байдал", icon: "lock" },

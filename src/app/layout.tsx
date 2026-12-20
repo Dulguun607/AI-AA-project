@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ул мөр",
+  title: "Сошиал мөр",
   description: "Gmail-ээс захиалга, бүртгэлээ илрүүлж мөнгө ба эрсдэлээ хар.",
 };
 

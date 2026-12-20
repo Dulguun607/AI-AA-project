@@ -66,7 +66,7 @@ function Accept() {
     body = (
       <>
         <h1 className="text-[30px] font-bold leading-[38px] tracking-tight text-navy">Гэр бүлийн урилга</h1>
-        <p className="mt-2"><span className="font-semibold">{inv.inviterName ? `${inv.inviterName} (${inv.inviterEmail})` : inv.inviterEmail}</span> таныг Ул мөр дээр гэр бүлдээ урьж байна.</p>
+        <p className="mt-2"><span className="font-semibold">{inv.inviterName ? `${inv.inviterName} (${inv.inviterEmail})` : inv.inviterEmail}</span> таныг Сошиал мөр дээр гэр бүлдээ урьж байна.</p>
         {inv.memberCount > 1 && <p className="num mt-1 text-small text-text-2">Одоо {inv.memberCount} гишүүнтэй гэр бүл.</p>}
         <ul className="mt-4 space-y-1 rounded-btn border border-border bg-bg p-4 text-small">
           <li><span className="font-semibold">Хуваалцагдана:</span> таны төлдөг үйлчилгээг өөр гишүүн бас төлж байвал зөвхөн тэр үйлчилгээний нэр ба дүн</li>

@@ -49,7 +49,7 @@ export function Logo({ size = "md" }: { size?: "md" | "sm" }) {
       <span className={`inline-flex ${box} items-center justify-center bg-brand text-white`}>
         <Icon name="footprint" className={size === "sm" ? "h-4 w-4" : "h-5 w-5"} strokeWidth={2} />
       </span>
-      <span className="text-[19px] font-bold tracking-tight text-navy">Ул мөр</span>
+      <span className="text-[19px] font-bold tracking-tight text-navy">Сошиал мөр</span>
     </span>
   );
 }
